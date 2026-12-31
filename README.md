@@ -1,59 +1,38 @@
-# HappyNewYear
+# Bonne année
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
+Une carte de vœux responsive réalisée avec Angular, TypeScript et Tailwind CSS.
+Elle comprend un compte à rebours en direct, une animation de confettis,
+une illustration CSS et un partage des vœux via le navigateur.
 
-## Development server
+## Démarrer
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Prérequis : Node.js et npm.
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Ouvrir ensuite `http://localhost:4200/`. Tailwind CSS est déjà configuré dans le
+projet ; aucun paquet d’animation externe n’est nécessaire.
+
+## Vérifier les changements
 
 ```bash
-ng generate --help
+npm test -- --watch=false
+npm run build
 ```
 
-## Building
+## Faire évoluer le projet avec Git
 
-To build the project run:
+Pour avancer par étapes tout en gardant un historique facile à relire :
 
 ```bash
-ng build
+git status
+git add src/app/app.html src/app/app.ts src/app/app.css src/styles.css src/index.html
+git commit -m "feat: create animated new year greeting"
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Pour une amélioration suivante, isoler sa propre étape (par exemple,
+personnaliser le message, ajouter un thème ou améliorer le partage), la vérifier
+avec les commandes de test et de build, puis créer un commit distinct.
