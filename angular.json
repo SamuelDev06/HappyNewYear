@@ -24,7 +24,7 @@
                 "input": "public"
               },
               {
-                "glob": "Freeze corleone - Jour de plus (Instrumental).mp3",
+                "glob": "**/*.mp3",
                 "input": "src/app",
                 "output": "assets"
               }
