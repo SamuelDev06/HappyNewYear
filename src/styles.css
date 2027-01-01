@@ -192,6 +192,12 @@ button {
   z-index: 5;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .language-toggle {
   display: grid;
   width: 44px;
@@ -568,6 +574,13 @@ button {
   letter-spacing: .04em;
   text-align: center;
   animation: page-arrive 800ms 250ms ease both;
+}
+
+.sound-error {
+  margin: -16px 0 10px;
+  color: #ffb15b;
+  font-size: 12px;
+  text-align: end;
 }
 
 .portfolio-signature {

@@ -46,12 +46,12 @@ describe('App', () => {
     await waitForGreeting(fixture);
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Bonne année');
-    expect(compiled.querySelector('h1')?.getAttribute('aria-label')).toBe(
-      'Bonne année 2027',
-    );
     expect(compiled.querySelector('.brand-mark')?.textContent?.trim()).toBe('2027');
     expect(compiled.querySelector('.brand-mark .brand-star-orbit')).toBeTruthy();
     expect(compiled.querySelectorAll('.brand-mark .brand-digit')).toHaveLength(4);
+    expect(compiled.querySelector('.hero-title')?.getAttribute('aria-label')).toBe(
+      'Bonne année 2027',
+    );
     expect(compiled.querySelectorAll('.hero-title .greeting-character')).toHaveLength(
       Array.from('Bonne année 2027').length,
     );
@@ -62,6 +62,16 @@ describe('App', () => {
     expect(portfolioSignature?.getAttribute('href')).toBe(
       'https://mon-premier-portfolio.vercel.app/',
     );
+    const soundToggle = compiled.querySelector('.sound-toggle') as HTMLButtonElement;
+    const soundtrack = compiled.querySelector('audio') as HTMLAudioElement;
+    soundtrack.play = async () => {};
+    expect(soundToggle.getAttribute('aria-pressed')).toBe('false');
+    soundToggle.click();
+    fixture.detectChanges();
+    expect(soundToggle.getAttribute('aria-pressed')).toBe('true');
+    soundToggle.click();
+    fixture.detectChanges();
+    expect(soundToggle.getAttribute('aria-pressed')).toBe('false');
     expect(compiled.querySelector('.countdown')).toBeNull();
   }, 10_000);
 

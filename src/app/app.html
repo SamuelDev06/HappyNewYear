@@ -79,6 +79,14 @@
   </main>
 } @else if (isMainPageVisible()) {
   <main class="app-shell" [attr.lang]="language()" [attr.dir]="direction()">
+    <audio
+      #soundtrack
+      src="assets/Freeze%20corleone%20-%20Jour%20de%20plus%20%28Instrumental%29.mp3"
+      loop
+      [muted]="!soundEnabled()"
+      preload="none"
+      hidden
+    ></audio>
     <div class="app-edge-fireworks" aria-hidden="true">
       @for (firework of pageEdgeFireworks; track firework.id) {
         <span
@@ -111,41 +119,66 @@
             <span class="brand-shooting-star"></span>
           </span>
         </a>
-        <nav
-          class="language-selector"
-          [attr.aria-label]="copy().languageLabel"
-          (keydown.escape)="closeLanguageMenu()"
-        >
-          <button
-            class="language-toggle"
-            type="button"
+        <div class="header-actions">
+          <nav
+            class="language-selector"
             [attr.aria-label]="copy().languageLabel"
-            [attr.aria-expanded]="languageMenuOpen()"
-            aria-haspopup="menu"
-            (click)="toggleLanguageMenu()"
+            (keydown.escape)="closeLanguageMenu()"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M4 5h11M9.5 3v2m4 0c-.6 4.1-3.8 7.4-8 9m2-6c1 2.5 3.2 4.7 6 6m-1 7 4-10 4 10m-6.7-2h5.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
-            </svg>
+            <button
+              class="language-toggle"
+              type="button"
+              [attr.aria-label]="copy().languageLabel"
+              [attr.aria-expanded]="languageMenuOpen()"
+              aria-haspopup="menu"
+              (click)="toggleLanguageMenu()"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M4 5h11M9.5 3v2m4 0c-.6 4.1-3.8 7.4-8 9m2-6c1 2.5 3.2 4.7 6 6m-1 7 4-10 4 10m-6.7-2h5.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+              </svg>
+            </button>
+            @if (languageMenuOpen()) {
+              <div class="language-menu" role="menu">
+                @for (option of languages; track option.code) {
+                  <button
+                    class="language-option"
+                    type="button"
+                    role="menuitem"
+                    [attr.aria-current]="language() === option.code ? 'true' : null"
+                    (click)="selectLanguage(option.code, $event)"
+                  >
+                    <span class="language-option-name">{{ option.label }}</span>
+                    <span class="language-option-code">{{ option.code.toUpperCase() }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </nav>
+          <button
+            class="language-toggle sound-toggle"
+            type="button"
+            [attr.aria-label]="soundEnabled() ? copy().disableSound : copy().enableSound"
+            [attr.aria-pressed]="soundEnabled()"
+            [title]="soundEnabled() ? copy().disableSound : copy().enableSound"
+            (click)="toggleSound()"
+          >
+            @if (soundEnabled()) {
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M4 9v6h4l5 4V5L8 9H4zM16 9a5 5 0 010 6m2.5-8.5a8.5 8.5 0 010 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+              </svg>
+            } @else {
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M4 9v6h4l5 4V5L8 9H4zM16 9l5 6m0-6-5 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+              </svg>
+            }
           </button>
-          @if (languageMenuOpen()) {
-            <div class="language-menu" role="menu">
-              @for (option of languages; track option.code) {
-                <button
-                  class="language-option"
-                  type="button"
-                  role="menuitem"
-                  [attr.aria-current]="language() === option.code ? 'true' : null"
-                  (click)="selectLanguage(option.code, $event)"
-                >
-                  <span class="language-option-name">{{ option.label }}</span>
-                  <span class="language-option-code">{{ option.code.toUpperCase() }}</span>
-                </button>
-              }
-            </div>
-          }
-        </nav>
+        </div>
       </header>
+      @if (soundError()) {
+        <p class="sound-error" role="status" aria-live="polite">
+          {{ copy().soundPlaybackError }}
+        </p>
+      }
 
       <section class="hero-panel" aria-labelledby="greeting-title">
         <div class="hero-copy">

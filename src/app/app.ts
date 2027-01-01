@@ -14,6 +14,9 @@ interface GreetingCopy {
   brand: string;
   pageTitle: string;
   languageLabel: string;
+  enableSound: string;
+  disableSound: string;
+  soundPlaybackError: string;
   loadingLabel: string;
   eyebrow: string;
   headline: string;
@@ -33,6 +36,9 @@ const greetingCopy: Record<Language, GreetingCopy> = {
     brand: '2027',
     pageTitle: 'Bonne année 2027',
     languageLabel: 'Choisir la langue',
+    enableSound: 'Activer le son',
+    disableSound: 'Couper le son',
+    soundPlaybackError: 'La lecture audio a échoué. Réessayez.',
     loadingLabel: 'La fête se prépare…',
     eyebrow: 'Un nouveau chapitre commence',
     headline: 'Bonne année',
@@ -49,6 +55,9 @@ const greetingCopy: Record<Language, GreetingCopy> = {
     brand: '2027',
     pageTitle: 'Happy New Year 2027',
     languageLabel: 'Choose language',
+    enableSound: 'Turn sound on',
+    disableSound: 'Mute sound',
+    soundPlaybackError: 'Audio playback failed. Please try again.',
     loadingLabel: 'Getting the celebration ready…',
     eyebrow: 'A brand-new chapter begins',
     headline: 'Happy New Year',
@@ -65,6 +74,9 @@ const greetingCopy: Record<Language, GreetingCopy> = {
     brand: '2027',
     pageTitle: 'Feliz año nuevo 2027',
     languageLabel: 'Elegir idioma',
+    enableSound: 'Activar sonido',
+    disableSound: 'Silenciar sonido',
+    soundPlaybackError: 'No se pudo reproducir el audio. Inténtalo de nuevo.',
     loadingLabel: 'Preparando la celebración…',
     eyebrow: 'Comienza un nuevo capítulo',
     headline: 'Feliz año nuevo',
@@ -81,6 +93,9 @@ const greetingCopy: Record<Language, GreetingCopy> = {
     brand: '2027',
     pageTitle: 'Frohes neues Jahr 2027',
     languageLabel: 'Sprache auswählen',
+    enableSound: 'Ton einschalten',
+    disableSound: 'Ton ausschalten',
+    soundPlaybackError: 'Audio konnte nicht abgespielt werden. Bitte erneut versuchen.',
     loadingLabel: 'Die Feier wird vorbereitet…',
     eyebrow: 'Ein neues Kapitel beginnt',
     headline: 'Frohes neues Jahr',
@@ -97,6 +112,9 @@ const greetingCopy: Record<Language, GreetingCopy> = {
     brand: '2027',
     pageTitle: 'عام جديد سعيد ٢٠٢٧',
     languageLabel: 'اختر اللغة',
+    enableSound: 'تشغيل الصوت',
+    disableSound: 'كتم الصوت',
+    soundPlaybackError: 'تعذّر تشغيل الصوت. يُرجى المحاولة مرة أخرى.',
     loadingLabel: 'نستعد للاحتفال…',
     eyebrow: 'فصل جديد يبدأ الآن',
     headline: 'عام جديد سعيد',
@@ -117,7 +135,7 @@ const greetingCopy: Record<Language, GreetingCopy> = {
   templateUrl: './app.html',
 })
 export class App implements OnDestroy {
-  protected readonly year = new Date().getFullYear() + 1;
+  protected readonly year = 2027;
   protected readonly portfolioUrl = 'https://mon-premier-portfolio.vercel.app/';
   protected readonly languages: ReadonlyArray<{
     code: Language;
@@ -139,6 +157,8 @@ export class App implements OnDestroy {
   protected readonly isFireworkIntro = signal(false);
   protected readonly isMainPageVisible = signal(false);
   protected readonly languageMenuOpen = signal(false);
+  protected readonly soundEnabled = signal(false);
+  protected readonly soundError = signal(false);
   protected readonly mainMessageTextVisible = signal(false);
   protected readonly mainMessageIndex = signal(0);
   protected readonly previousMessage = signal('');
@@ -195,6 +215,7 @@ export class App implements OnDestroy {
     delay: id * 35,
   }));
   @ViewChild('messageStage') private messageStage?: ElementRef<HTMLElement>;
+  @ViewChild('soundtrack') private soundtrack?: ElementRef<HTMLAudioElement>;
 
   private readonly loadingInterval: ReturnType<typeof setInterval>;
   private loadingTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -249,6 +270,34 @@ export class App implements OnDestroy {
 
   protected closeLanguageMenu(): void {
     this.languageMenuOpen.set(false);
+  }
+
+  protected async toggleSound(): Promise<void> {
+    const enabled = !this.soundEnabled();
+    const audio = this.soundtrack?.nativeElement;
+
+    this.soundEnabled.set(enabled);
+    this.soundError.set(false);
+
+    if (!audio) {
+      return;
+    }
+
+    audio.muted = !enabled;
+    const hasSource = Boolean(
+      audio.currentSrc || audio.getAttribute('src') || audio.querySelector('source'),
+    );
+    if (!enabled || !hasSource) {
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch {
+      this.soundEnabled.set(false);
+      audio.muted = true;
+      this.soundError.set(true);
+    }
   }
 
   protected selectLanguage(language: Language, event: MouseEvent): void {
